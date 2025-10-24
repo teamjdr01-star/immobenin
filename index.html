@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImmoBenin - Location et vente de biens immobiliers</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- En-tête -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <span class="logo-icon">🏠</span>
+                    <h1>ImmoBenin</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#accueil">Accueil</a></li>
+                    <li><a href="#proprietes">Propriétés</a></li>
+                    <li><a href="#comment-ca-marche-page">Comment ça marche</a></li>
+                    <li><a href="#abonnements">Plans</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                    <li><button class="btn btn-warning" id="publishBtn">Publier une annonce</button></li>
+                </ul>
+                <div class="auth-buttons">
+                    <div class="auth-menu" id="authMenu">
+                        <button class="auth-btn" id="authBtn">Connexion</button>
+                        <div class="auth-dropdown" id="authDropdown">
+                            <a href="#" id="loginBtn">Se connecter</a>
+                            <a href="#" id="registerBtn">Créer un compte</a>
+                        </div>
+                    </div>
+                    <div class="user-menu" id="userMenu" style="display: none;">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" id="dashboardBtn">Tableau de bord</a>
+                            <a href="#" id="myPropertiesBtn">Gérer mes annonces</a>
+                            <a href="#" id="subscriptionPlansBtn">Plans d'abonnement</a>
+                            <a href="#" id="profileBtn">Mon profil</a>
+                            <a href="#" id="logoutBtn">Déconnexion</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Section Hero -->
+    <section class="hero" id="accueil">
+        <div class="container">
+            <h2>Trouvez le bien immobilier idéal au Bénin</h2>
+            <p>Location et vente de maisons, appartements, parcelles et locaux commerciaux dans toutes les villes du Bénin.</p>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Rechercher par ville ou quartier...">
+                <select id="commune">
+                    <option value="">Toutes les communes</option>
+                    <!-- Les communes seront chargées dynamiquement -->
+                </select>
+                <select id="typeBien">
+                    <option value="">Type de bien</option>
+                    <option value="maison">Maison</option>
+                    <option value="appartement">Appartement</option>
+                    <option value="appartement-meuble">Appartement meublé</option>
+                    <option value="chambre">Chambre</option>
+                    <option value="boutique">Boutique</option>
+                    <option value="bureau">Bureau</option>
+                    <option value="magasin">Magasin</option>
+                    <option value="immeuble">Immeuble</option>
+                    <option value="parcelle">Parcelle</option>
+                </select>
+                <select id="typeOffre">
+                    <option value="">Type d'offre</option>
+                    <option value="location">Location</option>
+                    <option value="vente">Vente</option>
+                </select>
+                <select id="budgetMax">
+                    <option value="">Budget max</option>
+                    <option value="30000">30,000 FCFA</option>
+                    <option value="50000">50,000 FCFA</option>
+                    <option value="100000">100,000 FCFA</option>
+                    <option value="150000">150,000 FCFA</option>
+                    <option value="200000">200,000 FCFA</option>
+                    <option value="300000">300,000 FCFA</option>
+                    <option value="500000">500,000 FCFA</option>
+                    <option value="1000000">1,000,000 FCFA</option>
+                    <option value="5000000">5,000,000 FCFA</option>
+                    <option value="10000000">10,000,000 FCFA</option>
+                    <option value="20000000">20,000,000 FCFA</option>
+                    <option value="50000000">50,000,000 FCFA</option>
+                </select>
+                <button id="searchButton">Rechercher</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Fonctionnalités (uniquement sur l'accueil) -->
+    <section class="features" id="comment-ca-marche">
+        <div class="container">
+            <div class="section-title">
+                <h2>Comment ça marche</h2>
+                <p>Une plateforme simple et efficace pour trouver ou proposer un bien à louer ou à vendre</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Recherchez</h3>
+                    <p>Parcourez notre catalogue de propriétés disponibles selon vos critères de recherche.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👁️</div>
+                    <h3>Visualisez</h3>
+                    <p>Consultez les détails, photos, localisation et géolocalisation des biens qui vous intéressent.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3>Contactez</h3>
+                    <p>Contactez directement les bailleurs ou vendeurs pour négocier les termes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Propriétés récentes -->
+    <section class="properties" id="proprietes">
+        <div class="container">
+            <div class="section-title">
+                <h2>Annonces récentes</h2>
+                <p>Découvrez les dernières propriétés ajoutées à notre plateforme</p>
+            </div>
+            <div class="properties-grid" id="propertiesList">
+                <!-- Les propriétés seront chargées dynamiquement ici -->
+            </div>
+            <div id="noResultsMessage" class="no-results" style="display: none;">
+                <div class="no-results-icon">🔍</div>
+                <h3>Aucune annonce trouvée</h3>
+                <p>Aucune propriété ne correspond à vos critères de recherche. Essayez de modifier vos filtres.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page Comment ça marche (page dédiée) -->
+    <section class="how-it-works-page" id="comment-ca-marche-page" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToHomeFromHowItWorks" style="margin-bottom: 20px;">← Retour à l'accueil</button>
+            <div class="section-title">
+                <h2>Comment ça marche</h2>
+                <p>Découvrez comment utiliser ImmoBenin pour trouver ou proposer un bien immobilier</p>
+            </div>
+            
+            <div class="steps">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Créez votre compte</h3>
+                    <p>Inscrivez-vous gratuitement en quelques minutes. Choisissez entre être bailleur/vendeur ou locataire/acheteur.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Recherchez ou publiez</h3>
+                    <p>Utilisez nos filtres avancés pour trouver le bien idéal ou publiez votre annonce avec photos et localisation.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Contactez et négociez</h3>
+                    <p>Mettez-vous en relation directement avec les intéressés et négociez les termes de la location ou vente.</p>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <h3>Pour les bailleurs/vendeurs</h3>
+            </div>
+            <div class="steps">
+                <div class="step-card">
+                    <div class="feature-icon">📝</div>
+                    <h3>Publiez votre annonce</h3>
+                    <p>Remplissez le formulaire détaillé avec photos, description, prix et localisation précise.</p>
+                </div>
+                <div class="step-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Choisissez votre plan</h3>
+                    <p>Sélectionnez le plan d'abonnement qui correspond à vos besoins de visibilité.</p>
+                </div>
+                <div class="step-card">
+                    <div class="feature-icon">📞</div>
+                    <h3>Gérez les contacts</h3>
+                    <p>Recevez et gérez les demandes de contact directement depuis votre tableau de bord.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page Plans d'abonnement -->
+    <section class="subscription-plans-page" id="abonnements" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToHomeFromPlans" style="margin-bottom: 20px;">← Retour à l'accueil</button>
+            <div class="section-title">
+                <h2>Plans d'abonnement</h2>
+                <p>Choisissez le plan qui correspond à vos besoins pour maximiser la visibilité de vos annonces</p>
+            </div>
+
+            <div class="plans-grid">
+                <div class="plan-card">
+                    <div class="plan-name">Gratuit</div>
+                    <div class="plan-price">0 FCFA</div>
+                    <div class="plan-period">par mois</div>
+                    <ul class="plan-features">
+                        <li>1 annonce active</li>
+                        <li>Photos basique (4 max)</li>
+                        <li>Localisation sur carte</li>
+                        <li>Contact basique</li>
+                        <li>Support par email</li>
+                    </ul>
+                    <button class="btn btn-outline" style="width: 100%;">Commencer gratuitement</button>
+                </div>
+
+                <div class="plan-card featured">
+                    <div class="plan-name">Premium</div>
+                    <div class="plan-price">15,000 FCFA</div>
+                    <div class="plan-period">par mois</div>
+                    <ul class="plan-features">
+                        <li>5 annonces actives</li>
+                        <li>Photos HD illimitées</li>
+                        <li>Mise en avant des annonces</li>
+                        <li>Statistiques détaillées</li>
+                        <li>Support prioritaire</li>
+                        <li>Badge "Vérifié"</li>
+                    </ul>
+                    <button class="btn btn-primary" style="width: 100%;">Choisir ce plan</button>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-name">Business</div>
+                    <div class="plan-price">35,000 FCFA</div>
+                    <div class="plan-period">par mois</div>
+                    <ul class="plan-features">
+                        <li>Annonces illimitées</li>
+                        <li>Photos HD illimitées</li>
+                        <li>Mise en avant permanente</li>
+                        <li>Tableau de bord avancé</li>
+                        <li>Support téléphonique</li>
+                        <li>Profile professionnel</li>
+                        <li>Rapports mensuels</li>
+                    </ul>
+                    <button class="btn btn-outline" style="width: 100%;">Choisir ce plan</button>
+                </div>
+            </div>
+
+            <div class="section-title" style="margin-top: 60px;">
+                <h3>Pourquoi choisir un plan payant ?</h3>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>Visibilité accrue</h3>
+                    <p>Vos annonces apparaissent en tête des résultats de recherche et sont mises en avant.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Statistiques détaillées</h3>
+                    <p>Suivez les performances de vos annonces avec des données précises sur les vues et contacts.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <h3>Confiance accrue</h3>
+                    <p>Le badge "Vérifié" augmente la confiance des potentiels locataires/acheteurs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page de détail d'une propriété (cachée par défaut) -->
+    <section class="property-detail" id="propertyDetail" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToList" style="margin-bottom: 20px;">← Retour aux annonces</button>
+            <div class="property-detail-container" id="propertyDetailContent">
+                <!-- Le contenu de détail sera chargé dynamiquement ici -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Tableau de bord (caché par défaut) -->
+    <section class="dashboard" id="dashboard" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToHome" style="margin-bottom: 20px;">← Retour à l'accueil</button>
+            <div class="dashboard-grid">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar" id="dashboardAvatar">U</div>
+                    <h2 class="profile-name" id="dashboardName">Utilisateur</h2>
+                    <p class="profile-type" id="dashboardType">Type d'utilisateur</p>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="activePropertiesCount">0</div>
+                            <div class="stat-label">Annonces actives</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalContactsCount">0</div>
+                            <div class="stat-label">Contacts reçus</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalViewsCount">0</div>
+                            <div class="stat-label">Vues totales</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="responseRate">0%</div>
+                            <div class="stat-label">Taux de réponse</div>
+                        </div>
+                    </div>
+                    
+                    <div class="affiliate-link">
+                        <h3>Votre lien d'affiliation</h3>
+                        <div class="affiliate-code" id="affiliateCode">immobenin.bj/affiliate/ABC123</div>
+                        <button class="btn btn-outline" style="width: 100%; margin-top: 10px;">Copier le lien</button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-content">
+                    <div class="dashboard-actions">
+                        <button class="btn btn-primary" id="createAdFromDashboard">Créer une annonce</button>
+                        <button class="btn btn-outline" id="manageAdsFromDashboard">Gérer mes annonces</button>
+                    </div>
+                    
+                    <div class="subscription-info">
+                        <div class="subscription-plan" id="subscriptionPlan">Plan Gratuit</div>
+                        <div class="subscription-expiry" id="subscriptionExpiry">Expire le: 31/12/2023</div>
+                        <button class="btn btn-primary" style="margin-top: 10px;">Changer de plan</button>
+                    </div>
+                    
+                    <h3>Vos statistiques</h3>
+                    <p>Tableau de bord en cours de développement...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mes annonces (caché par défaut) -->
+    <section class="my-properties" id="myProperties" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToHomeFromMyProperties" style="margin-bottom: 20px;">← Retour à l'accueil</button>
+            <div class="section-title">
+                <h2>Gérer mes annonces</h2>
+                <p>Modifiez, supprimez ou suivez les performances de vos propriétés publiées</p>
+            </div>
+            <div class="properties-grid" id="myPropertiesList">
+                <!-- Les annonces de l'utilisateur seront chargées dynamiquement ici -->
+            </div>
+            <div id="noMyPropertiesMessage" class="no-results" style="display: none;">
+                <div class="no-results-icon">🏠</div>
+                <h3>Vous n'avez pas encore publié d'annonces</h3>
+                <p>Commencez par publier votre première annonce pour la voir apparaître ici.</p>
+                <button class="btn btn-primary" id="publishFirstAd" style="margin-top: 20px;">Publier ma première annonce</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mon profil (caché par défaut) -->
+    <section class="dashboard" id="profilePage" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToHomeFromProfile" style="margin-bottom: 20px;">← Retour à l'accueil</button>
+            <div class="dashboard-grid">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar" id="profileAvatar">U</div>
+                    <h2 class="profile-name" id="profileName">Utilisateur</h2>
+                    <p class="profile-type" id="profileType">Type d'utilisateur</p>
+                </div>
+                
+                <div class="dashboard-content">
+                    <h2>Modifier mon profil</h2>
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label for="profileUsername" class="required">Nom d'utilisateur</label>
+                            <input type="text" id="profileUsername" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileEmail" class="required">Email</label>
+                            <input type="email" id="profileEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profilePhone">Téléphone</label>
+                            <input type="tel" id="profilePhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileCommune">Commune de résidence</label>
+                            <select id="profileCommune">
+                                <option value="">Sélectionnez votre commune</option>
+                                <!-- Les communes seront chargées dynamiquement -->
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pied de page -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>ImmoBenin</h3>
+                    <p>La plateforme immobilière de référence au Bénin, connectant bailleurs, vendeurs et locataires.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Liens rapides</h3>
+                    <ul>
+                        <li><a href="#accueil">Accueil</a></li>
+                        <li><a href="#proprietes">Propriétés</a></li>
+                        <li><a href="#comment-ca-marche-page">Comment ça marche</a></li>
+                        <li><a href="#abonnements">Plans d'abonnement</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Villes populaires</h3>
+                    <ul>
+                        <li><a href="#">Cotonou</a></li>
+                        <li><a href="#">Porto-Novo</a></li>
+                        <li><a href="#">Parakou</a></li>
+                        <li><a href="#">Abomey-Calavi</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li>📞 +229 XX XX XX XX</li>
+                        <li>✉️ contact@immobenin.bj</li>
+                        <li>📍 Cotonou, Bénin</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 ImmoBenin. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modales -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Connexion</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail" class="required">Email ou nom d'utilisateur</label>
+                    <input type="text" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword" class="required">Mot de passe</label>
+                    <div class="password-input">
+                        <input type="password" id="loginPassword" required>
+                        <button type="button" class="toggle-password" id="toggleLoginPassword">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Se connecter</button>
+            </form>
+            <p style="text-align: center; margin-top: 15px;">Pas encore de compte? <a href="#" id="showRegister">S'inscrire</a></p>
+        </div>
+    </div>
+
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Inscription</h2>
+            <form id="registerForm">
+                <!-- Formulaire d'inscription -->
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="publishModal">
+        <div class="modal-content modal-xlarge">
+            <span class="close-modal">&times;</span>
+            <h2>Publier une annonce</h2>
+            <!-- Formulaire de publication -->
+        </div>
+    </div>
+
+    <div class="modal" id="deleteConfirmationModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Confirmer la suppression</h2>
+            <!-- Confirmation de suppression -->
+        </div>
+    </div>
+
+    <div class="modal" id="termsModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Termes et Conditions d'Utilisation</h2>
+            <!-- Termes et conditions -->
+        </div>
+    </div>
+
+    <div class="modal" id="emailConfirmationModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div style="text-align: center; padding: 20px 0;">
+                <div class="feature-icon" style="font-size: 4rem;">📧</div>
+                <h2>Confirmation requise</h2>
+                <!-- Confirmation email -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="data.js"></script>
+    <script src="main.js"></script>
+    <script src="auth.js"></script>
+    <script src="properties.js"></script>
+    <script src="publish.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
